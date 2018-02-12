@@ -28,4 +28,4 @@ To restart Zeppelin without restarting the whole stack:
 ```
 make restart
 ```
-See the [[SANSA-Notebooks]] page for more information.
+See the [[SANSA-Notebooks]] wiki page for more information.
