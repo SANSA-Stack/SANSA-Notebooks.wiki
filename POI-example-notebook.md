@@ -2,15 +2,12 @@ By this example, we show how different layers of SANSA can be used for a specifi
 #### Point of Interest Example
 ##### 1. Load Data
 ```scala
-import net.sansa_stack.rdf.spark.io.NTripleReader
-import net.sansa_stack.rdf.spark.model.JenaSparkGraphXOps
-import org.apache.spark.sql.SparkSession
-import java.net.{URI => JavaURI}
-import net.sansa_stack.rdf.spark.graph.LoadGraph
-import org.apache.spark.graphx.Graph
+import net.sansa_stack.rdf.spark.io._
+import org.apache.jena.riot.Lang
 
 val input = "hdfs://namenode:8020/data/GermanyPopulatedPlaces.nt"
-val graph = NTripleReader.load(spark, JavaURI.create(input))
+val lang = Lang.NTRIPLES
+val graph = spark.rdf(lang)(input)
 ```
 ##### 2. Compute statistics (i.e. Property Distribution)
 ```scala
@@ -18,6 +15,8 @@ import net.sansa_stack.rdf.spark.stats._
 
 val propertyDist = PropertyUsage(graph, spark).PostProc()
                    .map(f => f._1.getLocalName+ "\t" + f._2)
+
+println("%table Property Distribution\tFrequency\n " + propertyDist.mkString("\n"))
 ```
 ##### 3. Infer new Knowledge
 ```scala
@@ -45,7 +44,10 @@ println("%table graph\t size\n " + O_graph.union(I_Graph))
 ```
 ##### 4. Compute resource ranking and get top 50 POIs.
 ```scala
-val graph_rep = LoadGraph(graph)
+import org.apache.spark.graphx.Graph
+import net.sansa_stack.rdf.spark.model.graph._
+
+val graph_rep =graph.asGraph()
    // Create a subgraph based on the vertices connected by geoproperty.
  val geoSubgraph =
     graph_rep.subgraph(t => t.attr =="http://www.w3.org/2006/vcard/ns#geo")
